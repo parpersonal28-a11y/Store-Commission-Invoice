@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commission Invoice Generator — The Baby Bo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sage:#5c7a6a;
+    --sage-dark:#3f5a4c;
+    --sand:#f6f1e7;
+    --sand-deep:#ece3d0;
+    --coral:#e8836b;
+    --ink:#22302a;
+    --ink-soft:#5a6b62;
+    --line:#d8cfba;
+    --white:#fffdf9;
+    --danger:#c15a4a;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--sand);
+    color:var(--ink);
+    font-family:'Public Sans', sans-serif;
+    padding:32px 16px 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* Top toolbar - not printed */
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .toolbar h1{
+    font-family:'Baloo 2', sans-serif;
+    font-size:22px;
+    font-weight:700;
+    color:var(--sage-dark);
+    margin:0;
+  }
+  .toolbar .sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;}
+  button{
+    font-family:'Public Sans', sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    border-radius:8px;
+    border:1.5px solid var(--sage);
+    background:var(--white);
+    color:var(--sage-dark);
+    padding:9px 16px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  button:hover{background:var(--sage);color:#fff;}
+  button.primary{background:var(--sage);color:#fff;}
+  button.primary:hover{background:var(--sage-dark);border-color:var(--sage-dark);}
+  button.ghost{border-color:var(--line);color:var(--ink-soft);}
+  button.ghost:hover{background:var(--ink-soft);color:#fff;border-color:var(--ink-soft);}
+  button.danger-row{border-color:var(--danger);color:var(--danger);padding:5px 9px;font-size:12px;}
+  button.danger-row:hover{background:var(--danger);color:#fff;}
+
+  /* The invoice sheet */
+  .sheet{
+    background:var(--white);
+    border-radius:14px;
+    box-shadow:0 1px 3px rgba(34,48,42,.06), 0 12px 32px rgba(34,48,42,.07);
+    overflow:hidden;
+    border:1px solid var(--sand-deep);
+  }
+  .scallop{
+    height:16px;
+    background:
+      radial-gradient(circle at 8px 0, transparent 8px, var(--sage) 8.5px) repeat-x;
+    background-size:16px 16px;
+    background-position:0 -8px;
+  }
+  .head{
+    background:var(--sage);
+    color:#fff;
+    padding:26px 32px 22px;
+    display:flex;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .head .brand-block .brandname{
+    font-family:'Baloo 2', sans-serif;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:.2px;
+  }
+  .head .brand-block input.company-name-edit{
+    background:transparent;border:none;color:#fff;
+    font-family:'Baloo 2', sans-serif;font-size:30px;font-weight:700;
+    padding:0;width:100%;outline:none;
+  }
+  .head .brand-block .company-legal{
+    font-size:12.5px;opacity:.92;margin-top:6px;line-height:1.55;
+  }
+  .head .brand-block .company-legal input, .head .brand-block .company-legal textarea{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    color:#fff;font-family:'Public Sans',sans-serif;font-size:12.5px;
+    border-radius:5px;padding:3px 7px;margin:2px 0;width:100%;outline:none;
+  }
+  .head .brand-block .company-legal input::placeholder, .head .brand-block .company-legal textarea::placeholder{color:rgba(255,255,255,.7);}
+  .head .doc-label{
+    text-align:right;
+    font-family:'Baloo 2', sans-serif;
+    font-size:20px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .head .doc-label .tag{
+    display:inline-block;background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.4);
+    border-radius:6px;padding:5px 12px;font-size:13px;font-family:'Public Sans',sans-serif;font-weight:600;margin-top:8px;
+  }
+
+  .meta-strip{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+    border-bottom:1px solid var(--line);
+  }
+  .meta-strip .cell{
+    padding:14px 20px;
+    border-right:1px solid var(--line);
+  }
+  .meta-strip .cell:last-child{border-right:none;}
+  .meta-strip label{
+    display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--ink-soft);font-weight:600;margin-bottom:4px;
+  }
+  .meta-strip input{
+    border:none;background:transparent;font-size:14px;color:var(--ink);
+    font-weight:600;width:100%;outline:none;font-family:'Public Sans',sans-serif;
+  }
+
+  .parties{
+    display:grid;grid-template-columns:1fr 1fr;
+    border-bottom:1px solid var(--line);
+  }
+  .party{padding:18px 24px;}
+  .party + .party{border-left:1px solid var(--line);}
+  .party h3{
+    font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--coral);margin:0 0 10px;font-weight:700;
+  }
+  .party input, .party textarea{
+    border:none;border-bottom:1px dashed transparent;
+    background:transparent;font-size:13.5px;color:var(--ink);
+    width:100%;padding:3px 0;outline:none;font-family:'Public Sans',sans-serif;
+    margin-bottom:2px;
+  }
+  .party input:hover, .party input:focus, .party textarea:hover, .party textarea:focus{
+    border-bottom:1px dashed var(--line);
+  }
+  .party .name-field{font-size:15.5px;font-weight:700;}
+  .party textarea{resize:vertical;min-height:36px;}
+
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    background:var(--sand);
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--sage-dark);font-weight:700;
+    padding:10px 8px;text-align:right;
+    border-bottom:2px solid var(--sage);
+    white-space:nowrap;
+  }
+  thead th:nth-child(1),thead th:nth-child(2){text-align:left;}
+  tbody td{
+    padding:8px;font-size:13px;text-align:right;
+    border-bottom:1px solid var(--sand-deep);
+    vertical-align:middle;
+  }
+  tbody td:nth-child(1){text-align:center;color:var(--ink-soft);width:34px;}
+  tbody td:nth-child(2){text-align:left;min-width:170px;}
+  tbody tr:hover{background:#fbf9f3;}
+  .row-input{
+    width:100%;border:1px solid transparent;border-radius:5px;
+    background:transparent;padding:5px 6px;font-size:13px;text-align:right;
+    font-family:'Public Sans',sans-serif;color:var(--ink);outline:none;
+  }
+  .row-input.text-left{text-align:left;}
+  .row-input:hover{border-color:var(--line);}
+  .row-input:focus{border-color:var(--sage);background:#fff;}
+  select.row-input{appearance:auto;cursor:pointer;text-align:right;}
+  .computed{color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .net-cell{font-weight:700;color:var(--sage-dark);font-variant-numeric:tabular-nums;}
+  .rm-cell{width:36px;text-align:center;}
+
+  tfoot td{
+    padding:10px 8px;font-size:13px;font-weight:600;
+    border-top:1px solid var(--line);
+  }
+  .totals-block{
+    display:flex;justify-content:flex-end;padding:16px 24px 8px;
+  }
+  .totals-table{width:320px;font-size:13.5px;}
+  .totals-table tr td{padding:6px 4px;border:none;}
+  .totals-table tr td:first-child{color:var(--ink-soft);text-align:left;}
+  .totals-table tr td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+  .totals-table tr.grand td{
+    border-top:2px solid var(--sage);
+    font-size:16px;color:var(--sage-dark);font-weight:700;padding-top:10px;
+  }
+  .totals-table tr.deduct td:last-child{color:var(--coral);}
+
+  .formula-note{
+    margin:0 24px 20px;
+    background:var(--sand);
+    border:1px dashed var(--line);
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:12px;
+    color:var(--ink-soft);
+    line-height:1.7;
+  }
+  .formula-note b{color:var(--sage-dark);}
+
+  .foot-row{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    padding:18px 24px 26px;gap:20px;flex-wrap:wrap;
+  }
+  .foot-row .terms{font-size:11.5px;color:var(--ink-soft);max-width:520px;line-height:1.6;}
+  .foot-row .terms textarea{
+    width:100%;border:1px dashed var(--line);border-radius:6px;background:transparent;
+    font-family:'Public Sans',sans-serif;font-size:11.5px;color:var(--ink-soft);padding:8px;min-height:52px;
+  }
+  .sign{text-align:center;font-size:12px;color:var(--ink-soft);}
+  .sign .line{width:150px;border-top:1px solid var(--ink-soft);margin-top:40px;padding-top:6px;}
+
+  .addrow-bar{padding:10px 24px 16px;}
+
+  .footer-credit{
+    text-align:center;font-size:11px;color:var(--ink-soft);margin-top:18px;
+  }
+
+  @media (max-width:760px){
+    .meta-strip{grid-template-columns:repeat(2,1fr);}
+    .parties{grid-template-columns:1fr;}
+    .party + .party{border-left:none;border-top:1px solid var(--line);}
+    table{display:block;overflow-x:auto;}
+  }
+
+  @media print{
+    body{background:#fff;padding:0;}
+    .toolbar, .addrow-bar, .rm-cell, .footer-credit{display:none !important;}
+    .sheet{box-shadow:none;border:none;border-radius:0;}
+    .row-input, .party input, .party textarea, .meta-strip input, .company-name-edit, .foot-row textarea{
+      border:none !important;background:transparent !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="toolbar">
+    <div>
+      <h1>Commission Invoice Generator</h1>
+      <div class="sub">Edit any field directly on the invoice below, then print or save as PDF.</div>
+    </div>
+    <div class="btns">
+      <button class="ghost" onclick="addRow()">+ Add product row</button>
+      <button class="primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="head">
+      <div class="brand-block">
+        <input class="company-name-edit" id="brandName" value="The Baby Bo" spellcheck="false">
+        <div class="company-legal">
+          <input id="companyName" value="MSTORY VENTURES PRIVATE LIMITED" placeholder="Company legal name" spellcheck="false">
+          <textarea id="companyAddress" rows="2" placeholder="Registered address">Nikol, Ahmedabad, Gujarat, India</textarea>
+          <input id="companyGst" value="GSTIN: 24AANCM9714D1ZE" spellcheck="false">
+          <input id="companyEmail" value="Email: contact@thebabybo.com" spellcheck="false">
+          <input id="companyPhone" value="Contact: +91-9998460675" spellcheck="false">
+        </div>
+      </div>
+      <div class="doc-label">
+        Commission Invoice
+        <div class="tag" id="invoiceType">Sales &amp; Commission Statement</div>
+      </div>
+    </div>
+
+    <div class="meta-strip">
+      <div class="cell">
+        <label>Invoice No.</label>
+        <input id="invNo" value="BABO/CN/2026-27/001">
+      </div>
+      <div class="cell">
+        <label>Invoice Date</label>
+        <input id="invDate" type="date">
+      </div>
+      <div class="cell">
+        <label>Settlement Period</label>
+        <input id="invPeriod" placeholder="e.g. 01 Jun – 30 Jun 2026">
+      </div>
+      <div class="cell">
+        <label>Place of Supply</label>
+        <input id="placeOfSupply" value="Gujarat (24)">
+      </div>
+    </div>
+
+    <div class="parties">
+      <div class="party">
+        <h3>Billed By (Platform)</h3>
+        <input class="name-field" id="platformName" value="The Baby Bo — MSTORY VENTURES PRIVATE LIMITED">
+        <textarea rows="2" id="platformAddress">Nikol, Ahmedabad, Gujarat, India</textarea>
+        <input id="platformGstDisp" value="GSTIN: 24AANCM9714D1ZE">
+      </div>
+      <div class="party">
+        <h3>Billed To (Vendor / Brand Partner)</h3>
+        <input class="name-field" id="vendorName" placeholder="Vendor / brand name">
+        <textarea rows="2" id="vendorAddress" placeholder="Vendor address"></textarea>
+        <input id="vendorGst" placeholder="Vendor GSTIN">
+      </div>
+    </div>
+
+    <table id="itemsTable">
+      <thead>
+        <tr>
+          <th>Sr.</th>
+          <th>Item / Product Name</th>
+          <th>Qty</th>
+          <th>MRP<br>(incl. GST)</th>
+          <th>Selling Price<br>(incl. GST)</th>
+          <th>GST %<br>on item</th>
+          <th>Commission %<br>on MRP</th>
+          <th>Sales Amount</th>
+          <th>Commission<br>Amount</th>
+          <th>GST 18%<br>on Commission</th>
+          <th>Total<br>Commission</th>
+          <th>Net Payable<br>to Vendor</th>
+          <th class="rm-cell"></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+
+    <div class="addrow-bar">
+      <button class="ghost" onclick="addRow()">+ Add product row</button>
+    </div>
+
+    <div class="totals-block">
+      <table class="totals-table">
+        <tr><td>Total MRP Value</td><td id="totMrp">INR 0.00</td></tr>
+        <tr><td>Total Sales Amount (Selling Price)</td><td id="totSales">INR 0.00</td></tr>
+        <tr class="deduct"><td>Less: Commission Amount (on MRP)</td><td id="totComm">INR 0.00</td></tr>
+        <tr class="deduct"><td>Less: GST @ 18% on Commission</td><td id="totCommGst">INR 0.00</td></tr>
+        <tr class="deduct"><td>Total Deduction (Commission + GST)</td><td id="totDeduct">INR 0.00</td></tr>
+        <tr class="grand"><td>Net Amount Payable to Vendor</td><td id="totNet">INR 0.00</td></tr>
+      </table>
+    </div>
+
+    <div class="formula-note">
+      <b>Calculation basis:</b> MRP and Selling Price are entered <b>inclusive of GST</b>. Commission is calculated on <b>MRP × Qty</b> at the selected commission slab. GST @ 18% is charged <b>exclusively</b> on the commission amount (Commission Value + Commission GST). Net Payable to Vendor = Sales Amount (Selling Price × Qty) − Commission Amount − GST on Commission. The item GST% column reflects the product's own tax slab and is shown for reference; it does not alter the commission calculation.
+    </div>
+
+    <div class="foot-row">
+      <div class="terms">
+        <b style="color:var(--sage-dark);">Notes / Terms:</b>
+        <textarea id="terms">Commission is charged on MRP as per the agreed slab. GST @ 18% is levied additionally on the commission amount under RCM/forward charge as applicable. Net payable amount will be settled as per the agreed payment cycle.</textarea>
+      </div>
+      <div class="sign">
+        <div class="line">Authorised Signatory</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-credit">Generated for The Baby Bo · MSTORY VENTURES PRIVATE LIMITED</div>
+</div>
+
+<script>
+const COMMISSION_GST_RATE = 0.18;
+let rowCount = 0;
+
+function fmt(n){
+  if(isNaN(n)) n = 0;
+  return 'INR ' + n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function addRow(data){
+  rowCount++;
+  const tbody = document.getElementById('itemsBody');
+  const tr = document.createElement('tr');
+  tr.dataset.id = rowCount;
+  tr.innerHTML = `
+    <td class="sr">${rowCount}</td>
+    <td><input class="row-input text-left" type="text" placeholder="Product name" value="${data?.name||''}" oninput="calc()"></td>
+    <td><input class="row-input qty" type="number" min="0" step="1" value="${data?.qty ?? 1}" oninput="calc()"></td>
+    <td><input class="row-input mrp" type="number" min="0" step="0.01" value="${data?.mrp ?? ''}" placeholder="0.00" oninput="calc()"></td>
+    <td><input class="row-input sp" type="number" min="0" step="0.01" value="${data?.sp ?? ''}" placeholder="0.00" oninput="calc()"></td>
+    <td>
+      <select class="row-input gstItem" onchange="calc()">
+        <option value="5">5%</option>
+        <option value="12">12%</option>
+        <option value="18">18%</option>
+      </select>
+    </td>
+    <td>
+      <select class="row-input commSlab" onchange="calc()">
+        <option value="10">10%</option>
+        <option value="12">12%</option>
+        <option value="15">15%</option>
+        <option value="20">20%</option>
+        <option value="25">25%</option>
+        <option value="35">35%</option>
+      </select>
+    </td>
+    <td class="computed salesAmt">INR 0.00</td>
+    <td class="computed commAmt">INR 0.00</td>
+    <td class="computed commGst">INR 0.00</td>
+    <td class="computed commTotal">INR 0.00</td>
+    <td class="net-cell netPay">INR 0.00</td>
+    <td class="rm-cell"><button class="danger-row" onclick="removeRow(this)">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  if(data?.gstItem) tr.querySelector('.gstItem').value = data.gstItem;
+  if(data?.commSlab) tr.querySelector('.commSlab').value = data.commSlab;
+  calc();
+}
+
+function removeRow(btn){
+  const tr = btn.closest('tr');
+  tr.parentElement.removeChild(tr);
+  renumber();
+  calc();
+}
+
+function renumber(){
+  document.querySelectorAll('#itemsBody tr').forEach((tr, i) => {
+    tr.querySelector('.sr').textContent = i + 1;
+  });
+}
+
+function calc(){
+  let totMrp=0, totSales=0, totComm=0, totCommGst=0;
+
+  document.querySelectorAll('#itemsBody tr').forEach(tr => {
+    const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+    const mrp = parseFloat(tr.querySelector('.mrp').value) || 0;
+    const sp = parseFloat(tr.querySelector('.sp').value) || 0;
+    const commSlab = parseFloat(tr.querySelector('.commSlab').value) || 0;
+
+    const mrpAmt = mrp * qty;
+    const salesAmt = sp * qty;
+    const commAmt = mrpAmt * (commSlab/100);
+    const commGst = commAmt * COMMISSION_GST_RATE;
+    const commTotal = commAmt + commGst;
+    const netPay = salesAmt - commTotal;
+
+    tr.querySelector('.salesAmt').textContent = fmt(salesAmt);
+    tr.querySelector('.commAmt').textContent = fmt(commAmt);
+    tr.querySelector('.commGst').textContent = fmt(commGst);
+    tr.querySelector('.commTotal').textContent = fmt(commTotal);
+    tr.querySelector('.netPay').textContent = fmt(netPay);
+
+    totMrp += mrpAmt;
+    totSales += salesAmt;
+    totComm += commAmt;
+    totCommGst += commGst;
+  });
+
+  const totDeduct = totComm + totCommGst;
+  const totNet = totSales - totDeduct;
+
+  document.getElementById('totMrp').textContent = fmt(totMrp);
+  document.getElementById('totSales').textContent = fmt(totSales);
+  document.getElementById('totComm').textContent = fmt(totComm);
+  document.getElementById('totCommGst').textContent = fmt(totCommGst);
+  document.getElementById('totDeduct').textContent = fmt(totDeduct);
+  document.getElementById('totNet').textContent = fmt(totNet);
+}
+
+// init
+document.getElementById('invDate').valueAsDate = new Date();
+addRow({name:'', qty:1, mrp:'', sp:''});
+addRow({name:'', qty:1, mrp:'', sp:''});
+addRow({name:'', qty:1, mrp:'', sp:''});
+</script>
+</body>
+</html>
